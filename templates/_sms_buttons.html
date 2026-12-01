@@ -1,0 +1,14 @@
+{# kerak: contacts, msgText elementi, sid; kind (ixtiyoriy) #}
+<div class="msg-btns">
+  <button class="pill-btn" type="button" data-copy="msgText">Nusxalash</button>
+</div>
+{% for c in contacts %}
+<div class="contact" data-d="{{ c.digits }}">
+  <a class="call-row" href="{{ c.tel }}" data-log data-sid="{{ sid }}" data-kind="call">{{ icon('phone') }}<span>{{ c.phone }}</span><em>Qo‘ng‘iroq</em></a>
+  <div class="msg-btns">
+    <a class="pill-btn" data-ch="sms" href="{{ c.sms }}" data-log data-sid="{{ sid }}" data-kind="{{ kind or 'paid' }}">SMS</a>
+    <a class="pill-btn" data-ch="tg" href="{{ c.tg }}" data-log data-sid="{{ sid }}" data-kind="{{ kind or 'paid' }}">Telegram</a>
+    <a class="pill-btn" data-ch="wa" href="{{ c.wa }}" target="_blank" rel="noopener" data-log data-sid="{{ sid }}" data-kind="{{ kind or 'paid' }}">WhatsApp</a>
+  </div>
+</div>
+{% endfor %}

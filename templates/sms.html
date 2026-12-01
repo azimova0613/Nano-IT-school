@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}SMS · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title">SMS</h1>
+  <p class="hero-sub">Ota-onalarga xabar yuborish</p>
+  {{ hero_art('sms') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="sec-title">Kimga yuboramiz?</h2>
+<ul class="notif-list">
+  {% for k in kinds %}
+  <li>
+    <a class="notif sms-{{ k }}" href="{{ url_for('sms_royxat', kind=k) }}">
+      <span class="n-ic">{{ icon({'absent': 'users', 'debt': 'wallet', 'remind': 'clock', 'news': 'send'}[k]) }}</span>
+      <span class="n-t"><b>{{ titles[k][0] }}</b><small>{{ titles[k][1] }}</small></span>
+      <span class="cnt">{{ counts[k] }}</span>
+      {{ icon('chev-right') }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<h2 class="sec-title">Boshqa</h2>
+<ul class="notif-list">
+  <li><a class="notif" href="{{ url_for('sms_sozlamalar') }}"><span class="n-ic gray">{{ icon('pencil') }}</span>
+    <span class="n-t"><b>Xabar matnlari va sozlamalar</b><small>Matnlarni tahrirlash, to‘lov kuni, kelmagan kunlar soni</small></span>{{ icon('chev-right') }}</a></li>
+  <li><a class="notif" href="{{ url_for('sms_tarix') }}"><span class="n-ic gray">{{ icon('clipboard') }}</span>
+    <span class="n-t"><b>Yuborilganlar tarixi</b><small>Bugun {{ today_n }} ta xabar yuborildi</small></span>{{ icon('chev-right') }}</a></li>
+</ul>
+<p class="hint center">Tugmani bossangiz, telefoningizdagi SMS / Telegram / WhatsApp ochiladi va matn tayyor turadi. Faqat «Yuborish»ni bosasiz.</p>
+{% endblock %}

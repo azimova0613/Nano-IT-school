@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}SMS sozlamalari · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sms_bosh')) }}
+  <h1 class="page-title sm">Matnlar va sozlamalar</h1>
+  {{ hero_art('sms') }}
+</header>
+{% endblock %}
+
+{% block toasts %}{% for e in errors %}<div class="toast error">{{ e }}</div>{% endfor %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  <section class="card form-card first">
+    <div class="f-row">
+      <span class="f-ic">{{ icon('calendar') }}</span>
+      <div class="f-body"><label for="due_day">To‘lov kuni (har oyning)</label>
+        <input class="inp" id="due_day" name="due_day" type="number" min="1" max="28" inputmode="numeric" value="{{ form.due_day }}" required>
+        <p class="hint">Shu kundan keyin to‘lamaganlar qizil chiziq bilan belgilanadi va bildirishnoma keladi.</p></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('users') }}</span>
+      <div class="f-body"><label for="absence_days">Necha kun ketma-ket kelmasa ogohlantirilsin</label>
+        <input class="inp" id="absence_days" name="absence_days" type="number" min="1" max="10" inputmode="numeric" value="{{ form.absence_days }}" required></div>
+    </div>
+  </section>
+
+  <h2 class="sec-title">Xabar matnlari</h2>
+  <p class="hint center">Belgilar: {ism} · {kun} · {summa} · {oy} · {sana} · {maktab} · {telefon}</p>
+  {% for k, v in kinds.items() %}
+  <section class="card sc-box">
+    <h3>{{ v[0] }}</h3>
+    <textarea class="inp" id="tpl_{{ k }}" name="tpl_{{ k }}" rows="4" maxlength="400">{{ form.tpl[k] }}</textarea>
+    <button class="pill-btn" type="button" data-reset="tpl_{{ k }}" data-default="{{ v[2] }}">Asl holiga qaytarish</button>
+  </section>
+  {% endfor %}
+  <button class="cta save" type="submit">{{ icon('save') }}<span>SAQLASH</span></button>
+</form>
+{% endblock %}

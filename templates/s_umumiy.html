@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Markaz ma‘lumotlari · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sozlamalar')) }}
+  <h1 class="page-title sm">Markaz ma‘lumotlari</h1>
+  {{ hero_art('settings') }}
+</header>
+{% endblock %}
+
+{% block toasts %}{% for e in errors %}<div class="toast error">{{ e }}</div>{% endfor %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  <section class="card form-card first">
+    <div class="f-row">
+      <span class="f-ic">{{ icon('cap') }}</span>
+      <div class="f-body"><label for="school_name">Maktab nomi</label>
+        <input class="inp" id="school_name" name="school_name" maxlength="40" value="{{ form.school_name }}" required></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('phone') }}</span>
+      <div class="f-body"><label for="school_phone">Telefon raqami</label>
+        <input class="inp" id="school_phone" name="school_phone" type="tel" data-phone placeholder="+998 90 123 45 67" value="{{ form.school_phone }}"></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('home') }}</span>
+      <div class="f-body"><label for="school_address">Manzil</label>
+        <input class="inp" id="school_address" name="school_address" maxlength="80" placeholder="Shahar, ko‘cha, uy" value="{{ form.school_address }}"></div>
+    </div>
+  </section>
+  <p class="hint center">Nom, manzil va telefon chek hamda hisobotning tepasida chiqadi.</p>
+  <button class="cta save" type="submit">{{ icon('save') }}<span>SAQLASH</span></button>
+</form>
+{% endblock %}

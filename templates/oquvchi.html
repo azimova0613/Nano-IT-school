@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}{{ s.full_name }} · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('oquvchilar')) }}
+  <h1 class="page-title sm">O‘quvchi kartochkasi</h1>
+  {{ hero_art('oquvchilar') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="card sc-head">
+  <h2>{{ s.full_name }}</h2>
+  <p class="sc-sub">{{ s.course or '—' }}{% if s.group_name %} · {{ s.group_name }}{% endif %}{% if s.t_start %} · {{ s.t_start }}–{{ s.t_end }}{% endif %}</p>
+  <p class="sc-sub">{% if age is not none %}{{ age }} yosh · {% endif %}Oylik: <b>{{ s.monthly_fee|som }} so‘m</b></p>
+  <div class="sc-btns">
+    <a class="pill-btn" href="{{ url_for('tahrir', student_id=s.id) }}">{{ icon('pencil') }}<span>Tahrirlash</span></a>
+    <form method="post" action="{{ url_for('ochirish', student_id=s.id) }}" data-confirm="{{ s.full_name }} o‘chirilsinmi? Uning davomat va to‘lov ma‘lumotlari ham o‘chadi.">
+      <button class="pill-btn danger" type="submit">{{ icon('trash') }}<span>O‘chirish</span></button>
+    </form>
+  </div>
+</section>
+
+<section class="card sc-box">
+  <h3>Telefonlar</h3>
+  {% for p in phones %}
+  <a class="call-row" href="tel:+{{ p|replace('+','')|replace(' ','') }}">{{ icon('phone') }}<span>{{ p }}</span><em>Qo‘ng‘iroq qilish</em></a>
+  {% else %}<p class="hint">Telefon raqami kiritilmagan.</p>{% endfor %}
+</section>
+
+<section class="card sc-box course">
+  <h3>Kurs davomiyligi</h3>
+  <div class="cr-dates">
+    <div><small>Qabul qilingan sana</small><b>{{ course.start|dmy }}</b></div>
+    <div><small>{{ 'Yakunlangan sana' if course.finished else 'Yakunlanish sanasi' }}</small>
+      <b>{% if course.end %}{{ course.end|dmy }}{% else %}—{% endif %}</b></div>
+    <div><small>Davomiyligi</small><b>{% if course.per_week == 6 %}4 oy{% elif course.per_week %}8 oy{% else %}—{% endif %}</b></div>
+  </div>
+  <div class="cr-bar"><i style="width:{{ course.percent }}%"></i></div>
+  {% if course.finished %}
+  <p class="cr-note ok">Kurs yakunlandi: {{ course.total }} kun · {{ fmt_hours(course.hours_total) }} soat</p>
+  {% else %}
+  <p class="cr-of">{{ course.total }} kun yoki {{ fmt_hours(course.hours_total) }} soatdan</p>
+  <div class="cr-left"><b>{{ course.left }}</b> kun <span>·</span> <b>{{ fmt_hours(course.hours_left) }}</b> soat qoldi</div>
+  {% if not course.end %}<p class="cr-note">Yakunlanish sanasini hisoblash uchun o‘quvchiga guruh tanlang.</p>{% endif %}
+  <p class="cr-note"><b>Izoh:</b> Qoldirilgan dars soati keyinga suriladi va bu kurs davomiyligini cho‘zilishiga sabab bo‘ladi.</p>
+  {% endif %}
+</section>
+
+<section class="sc-stats">
+  <div class="sc-stat"><b>{{ (percent ~ '%') if percent is not none else '—' }}</b><small>Davomat</small></div>
+  <div class="sc-stat ok"><b>{{ present }}</b><small>Keldi</small></div>
+  <div class="sc-stat no"><b>{{ absent }}</b><small>Kelmadi</small></div>
+  <div class="sc-stat {{ 'no' if debt_total else 'ok' }}"><b>{{ debt_total|som }}</b><small>Qarz (so‘m)</small></div>
+</section>
+
+{% if streak %}
+<section class="card sc-box warn">
+  <h3>{{ streak.streak }} kun ketma-ket kelmadi{% if streak.streak < threshold %} <small>(ogohlantirish chegarasi: {{ threshold }})</small>{% endif %}</h3>
+  <p class="msg-text" id="msgText">{{ msg }}</p>
+  {% set kind = "absent" %}{% set sid = s.id %}
+  {% include "_sms_buttons.html" %}
+</section>
+{% endif %}
+
+<h2 class="sec-title">Oylar bo‘yicha to‘lov</h2>
+<ul class="pay-list sc-months">
+  {% for m in months %}
+  <li class="pay-row sc-m{{ ' late' if m.debt }}">
+    <span class="nm"><b>{{ m.title }}</b>{% if m.is_future %}<small class="tag adv">oldindan</small>{% elif m.debt %}<small class="tag debt">qarz</small>{% elif m.is_current %}<small class="tag">joriy</small>{% endif %}</span>
+    {% if m.is_paid %}
+    <a class="amount ok" href="{{ url_for('chek', payment_id=m.last_pid) }}"><i class="badge ok">{{ icon('check') }}</i><span>{{ m.paid|som }}<br>so‘m</span></a>
+    {% else %}
+    <form class="amount due" data-pay-form data-id="{{ s.id }}" data-month="{{ m.month }}" autocomplete="off">
+      <span class="pen">{{ icon('pencil') }}</span>
+      <input name="amount" type="text" inputmode="numeric" data-money placeholder="{{ ('Qoldi: ' ~ (m.remaining|som)) if m.paid else (m.fee|som) }}" aria-label="{{ m.title }} uchun to‘lov">
+      <button class="ok-btn" type="submit" aria-label="Saqlash">{{ icon('check') }}</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+
+<h2 class="sec-title">To‘lovlar tarixi</h2>
+<ul class="hist-list">
+  {% for p in history %}
+  <li><a href="{{ url_for('chek', payment_id=p.id) }}"><span>{{ p.paid_at[:16] }}<small>{{ month_title(p.month) }} uchun</small></span><b>{{ p.amount|som }} so‘m</b>{{ icon('chev-right') }}</a></li>
+  {% else %}<li class="empty">Hali to‘lov qilinmagan.</li>{% endfor %}
+</ul>
+
+<a class="act-btn xl cert-btn" href="{{ url_for('guvohnoma', student_id=s.id) }}">{{ icon('clipboard') }}<span>Guvohnoma</span></a>
+{% endblock %}

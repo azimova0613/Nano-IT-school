@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}To‘lov cheki · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('tolovlar')) }}
+  <h1 class="page-title">To‘lov cheki</h1>
+  <p class="hero-sub">Chek № {{ number }}</p>
+  {{ hero_art('tolov') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-wrap" id="receiptView"></div>
+<script type="application/json" id="receiptData">{{ receipt|tojson }}</script>
+
+<div class="act-row">
+  <button class="act-btn dl" id="btnDownload" type="button">{{ icon('download') }}<span>Yuklab olish</span></button>
+  <button class="act-btn sh" id="btnShare" type="button">{{ icon('send') }}<span>Yuborish</span></button>
+</div>
+<button class="act-btn pr" id="btnPrint" type="button">{{ icon('print') }}<span>Chop etish</span></button>
+<p class="hint center print-hint">Bluetooth chek printeri yoqilgan bo‘lsin. Printer ro‘yxatda chiqmasa, <a href="#" id="btnRawbt">RawBT ilovasi orqali chop eting</a>.</p>
+{% if contacts %}
+<section class="card sc-box sms-box">
+  <h3>Ota-onaga xabar</h3>
+  <p class="msg-text" id="msgText">{{ msg }}</p>
+  {% include "_sms_buttons.html" %}
+</section>
+{% endif %}
+<a class="act-btn back" href="{{ url_for('tolovlar') }}">{{ icon('chev-left') }}<span>To‘lovlarga qaytish</span></a>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/receipt.js') }}"></script>{% endblock %}

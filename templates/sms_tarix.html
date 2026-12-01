@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}SMS tarixi · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sms_bosh')) }}
+  <h1 class="page-title sm">Yuborilganlar tarixi</h1>
+  <p class="hero-sub">So‘nggi {{ rows|length }} ta</p>
+  {{ hero_art('sms') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<ul class="hist-list">
+  {% for r in rows %}
+  <li><a href="{{ url_for('oquvchi', student_id=r.student_id) if r.student_id else '#' }}"><span>{{ r.student_name }}<small>{{ r.created_at[:16] }} · {{ kind_names.get(r.kind, r.kind) }}</small></span><b>{{ channels.get(r.channel, r.channel) }}</b>{{ icon('chev-right') }}</a></li>
+  {% else %}<li class="empty">Hali xabar yuborilmagan.</li>{% endfor %}
+</ul>
+<p class="hint center">Tugma bosilgan paytda yoziladi. Xabar haqiqatan jo‘natilganini dastur bilmaydi.</p>
+{% endblock %}

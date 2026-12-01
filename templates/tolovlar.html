@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}To‘lovlar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title">To‘lovlar</h1>
+  {{ hero_art('tolov') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="month-nav">
+  {% if prev_month %}<a class="mn-btn" href="{{ url_for('tolovlar', oy=prev_month) }}" aria-label="Oldingi oy">{{ icon('chev-left') }}</a>{% else %}<span class="mn-btn off">{{ icon('chev-left') }}</span>{% endif %}
+  <div class="mn-title"><b>{{ month_name }}</b></div>
+  {% if next_month %}<a class="mn-btn" href="{{ url_for('tolovlar', oy=next_month) }}" aria-label="Keyingi oy">{{ icon('chev-right') }}</a>{% else %}<span class="mn-btn off">{{ icon('chev-right') }}</span>{% endif %}
+</div>
+{% if month > cur_month %}<p class="late-note adv">Bu — oldindan to‘lov: keyingi oy uchun avvaldan to‘lanadi.</p>{% endif %}
+{% if debt_count %}<a class="debt-banner" href="{{ url_for('qarzlar') }}">{{ icon('wallet') }}<span><b>{{ debt_count }} ta o‘quvchining oldingi oylardan qarzi bor</b><small>Ko‘rish va to‘lov qabul qilish</small></span>{{ icon('chev-right') }}</a>{% endif %}
+
+<section class="pay-summary">
+  <div class="sum-card green">
+    {{ icon('coins', 'sum-ic') }}
+    <div class="sum-body">
+      <span class="big"><i class="badge ok">{{ icon('check') }}</i>{{ paid_count }} <small>ta</small></span>
+      <em>To‘lov qildi</em>
+    </div>
+  </div>
+  <div class="sum-card red">
+    <span class="sum-ic wallet">{{ icon('wallet') }}</span>
+    <div class="sum-body">
+      <span class="big"><i class="badge no">{{ icon('x') }}</i>{{ unpaid_count }} <small>ta</small></span>
+      <em>To‘lov qilmadi</em>
+    </div>
+  </div>
+</section>
+
+<div class="toolbar">
+  <label class="search">{{ icon('search') }}
+    <input id="search" type="search" placeholder="O‘quvchini qidirish..." autocomplete="off">
+  </label>
+  <div class="filter-wrap">
+    <button class="pill-btn" id="filterBtn" type="button" aria-haspopup="true">{{ icon('filter') }}<span>Filter</span></button>
+    <div class="menu" id="filterMenu" hidden>
+      <button type="button" data-f="all" class="on">Hammasi</button>
+      <button type="button" data-f="paid">To‘laganlar</button>
+      <button type="button" data-f="unpaid">To‘lamaganlar</button>
+    </div>
+  </div>
+</div>
+
+<div class="tbl-head"><span>№</span><span>Familiya Ismi</span><span>To‘lov summasi</span></div>
+
+{% if any_late %}<p class="late-note">Qizil chiziq: to‘lov muddati (har oyning {{ due }}-kuni) o‘tganlar</p>{% endif %}
+<ul class="pay-list" id="payList">
+  {% for s in students %}
+  {% set first, rest = s.full_name|name_parts %}
+  <li class="pay-row{{ ' late' if s.overdue }}" data-name="{{ s.full_name|lower }}" data-status="{{ 'paid' if s.is_paid else 'unpaid' }}">
+    <span class="num">{{ loop.index }}</span>
+    <a class="nm nm-link" href="{{ url_for('oquvchi', student_id=s.id) }}"><b>{{ first }}</b>{{ rest }}</a>
+    {% if s.is_paid %}
+    <a class="amount ok" href="{{ url_for('chek', payment_id=s.last_pid) }}" title="Chekni ochish">
+      <i class="badge ok">{{ icon('check') }}</i>
+      <span>{{ s.paid|som }}<br>so‘m</span>
+    </a>
+    {% else %}
+    <form class="amount due" data-pay-form data-id="{{ s.id }}" data-month="{{ month }}" autocomplete="off">
+      <span class="pen">{{ icon('pencil') }}</span>
+      <input name="amount" type="text" inputmode="numeric" data-money
+             placeholder="{{ ('Qoldi: ' ~ (s.remaining|som)) if s.paid else 'Summani kiriting...' }}"
+             aria-label="To‘lov summasi">
+      <button class="ok-btn" type="submit" aria-label="Saqlash">{{ icon('check') }}</button>
+    </form>
+    {% endif %}
+  </li>
+  {% else %}
+  <li class="empty">Hozircha o‘quvchilar yo‘q. Avval «Qabul» orqali o‘quvchi qo‘shing.</li>
+  {% endfor %}
+</ul>
+
+<section class="totals">
+  <div class="tot-cols">
+    <div class="tot">
+      <i class="badge ok big">{{ icon('check') }}</i>
+      <span><small>To‘langan jami summa</small><b>{{ paid_total|som }} so‘m</b></span>
+    </div>
+    <div class="tot">
+      <i class="badge no big">{{ icon('x') }}</i>
+      <span><small>To‘lanmagan jami summa</small><b>{{ unpaid_total|som }} so‘m</b></span>
+    </div>
+  </div>
+  <div class="tot-all">{{ icon('calc') }}<span>Umumiy jami summa: <b>{{ all_total|som }} so‘m</b></span></div>
+</section>
+{% endblock %}

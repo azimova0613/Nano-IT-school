@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}O‘quvchilar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title">O‘quvchilar</h1>
+  <p class="hero-sub">Jami: {{ students|length }} ta o‘quvchi</p>
+  {{ hero_art('oquvchilar') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <label class="search">{{ icon('search') }}
+    <input id="stSearch" type="search" placeholder="O‘quvchini qidirish..." autocomplete="off">
+  </label>
+  <a class="pill-btn add" href="{{ url_for('qabul') }}" aria-label="Yangi o‘quvchi">+ Qo‘shish</a>
+</div>
+
+<div class="tbl-head st-head"><span>№</span><span>Familiya Ismi</span><span>Guruh / vaqt</span><span></span></div>
+
+<ul class="pay-list" id="stList">
+  {% for s in students %}
+  {% set first, rest = s.full_name|name_parts %}
+  <li class="st-row" data-name="{{ s.full_name|lower }} {{ s.phone1 }}">
+    <span class="num">{{ loop.index }}</span>
+    <a class="nm nm-link" href="{{ url_for('oquvchi', student_id=s.id) }}"><b>{{ first }}</b>{{ rest }}</a>
+    <span class="st-grp"><b>{{ s.group_name or '—' }}</b>{% if s.t_start %}<small>{{ s.t_start }}–{{ s.t_end }}</small>{% endif %}</span>
+    <span class="acts">
+      <a class="edit-btn" href="{{ url_for('tahrir', student_id=s.id) }}" aria-label="Tahrirlash">{{ icon('pencil') }}</a>
+      <form method="post" action="{{ url_for('ochirish', student_id=s.id) }}" data-confirm="{{ s.full_name }} o‘chirilsinmi? Uning davomat va to‘lov ma‘lumotlari ham o‘chadi.">
+        <button class="edit-btn del" type="submit" aria-label="O‘chirish">{{ icon('trash') }}</button>
+      </form>
+    </span>
+  </li>
+  {% else %}
+  <li class="empty">Hozircha o‘quvchilar yo‘q. «Qabul» orqali o‘quvchi qo‘shing.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Parol · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sozlamalar')) }}
+  <h1 class="page-title sm">Parol (PIN)</h1>
+  <p class="hero-sub">{{ 'PIN yoqilgan' if has_pin else 'PIN o‘rnatilmagan' }}</p>
+  {{ hero_art('lock') }}
+</header>
+{% endblock %}
+
+{% block toasts %}{% for e in errors %}<div class="toast error">{{ e }}</div>{% endfor %}{% endblock %}
+
+{% block content %}
+<p class="hint pad top">PIN o‘rnatsangiz, panelni ochishda 4–8 xonali kod so‘raladi. Telefon begonalar qo‘liga tushsa, ma‘lumotlar himoyalangan bo‘ladi.</p>
+
+<form method="post" autocomplete="off">
+  <input type="hidden" name="action" value="set">
+  <section class="card form-card first">
+    <div class="f-row sm-top"><div class="f-sec">{{ 'PINni o‘zgartirish' if has_pin else 'PIN o‘rnatish' }}</div></div>
+    {% if has_pin %}
+    <div class="f-row">
+      <span class="f-ic">{{ icon('lock') }}</span>
+      <div class="f-body"><label for="cur">Joriy PIN</label>
+        <input class="inp" id="cur" name="current" type="password" inputmode="numeric" maxlength="8" data-digits required></div>
+    </div>
+    {% endif %}
+    <div class="f-row">
+      <span class="f-ic">{{ icon('lock') }}</span>
+      <div class="f-body"><label for="new">Yangi PIN (4–8 raqam)</label>
+        <input class="inp" id="new" name="new" type="password" inputmode="numeric" maxlength="8" data-digits required></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('lock') }}</span>
+      <div class="f-body"><label for="rep">PINni takrorlang</label>
+        <input class="inp" id="rep" name="repeat" type="password" inputmode="numeric" maxlength="8" data-digits required></div>
+    </div>
+  </section>
+  <button class="cta save" type="submit">{{ icon('save') }}<span>SAQLASH</span></button>
+</form>
+
+{% if has_pin and not require_pin %}
+<form method="post" autocomplete="off" data-confirm="PIN o‘chirilsinmi? Panel hammaga ochiq bo‘lib qoladi.">
+  <input type="hidden" name="action" value="remove">
+  <section class="card form-card">
+    <div class="f-row sm-top"><div class="f-sec">PINni o‘chirish</div></div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('lock') }}</span>
+      <div class="f-body"><label for="cur2">Joriy PIN</label>
+        <input class="inp" id="cur2" name="current" type="password" inputmode="numeric" maxlength="8" data-digits required></div>
+    </div>
+  </section>
+  <button class="act-btn out" type="submit">PINni o‘chirish</button>
+</form>
+{% endif %}
+
+<section class="card set-card">
+  <div class="set-label">PIN esdan chiqsa</div>
+  <p class="hint">Termux’da quyidagini yozing, PIN o‘chadi:</p>
+  <code class="cmd">cd ~/nano_it_school<br>python -c "import core; core.reset_pin()"</code>
+</section>
+{% endblock %}

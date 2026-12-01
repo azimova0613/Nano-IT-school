@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Yo‘nalishlar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sozlamalar')) }}
+  <h1 class="page-title sm">Yo‘nalishlar va narxlar</h1>
+  {{ hero_art('tolov') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="sec-title">Yangi yo‘nalish</h2>
+<form class="card set-card ed-add" method="post" action="{{ url_for('s_yonalish_qosh') }}" autocomplete="off">
+  <input class="inp" name="name" maxlength="40" placeholder="Yo‘nalish nomi" required aria-label="Nomi">
+  <input class="inp price" name="price" data-money inputmode="numeric" placeholder="Narxi" required aria-label="Oylik narxi">
+  <button class="edit-btn ok" type="submit" aria-label="Qo‘shish">{{ icon('plus') }}</button>
+</form>
+
+<h2 class="sec-title">Yo‘nalishlar</h2>
+<p class="hint pad">Narx — oylik to‘lov (so‘m). Qabulda yo‘nalish tanlansa, summa o‘zi chiqadi.</p>
+<ul class="ed-list">
+  {% for c in courses %}
+  <li class="ed-card col">
+    <div class="ed-line">
+      <form class="ed-fields" method="post" action="{{ url_for('s_yonalish_saqla', cid=c.id) }}" autocomplete="off">
+        <input class="inp" name="name" maxlength="40" value="{{ c.name }}" required aria-label="Nomi">
+        <input class="inp price" name="price" data-money inputmode="numeric" value="{{ c.price|som }}" required aria-label="Narxi">
+        <button class="edit-btn ok" type="submit" aria-label="Saqlash">{{ icon('check') }}</button>
+      </form>
+      <form method="post" action="{{ url_for('s_yonalish_ochirish', cid=c.id) }}" data-confirm="«{{ c.name }}» yo‘nalishi o‘chirilsinmi? Bu yo‘nalishdagi o‘quvchilar saqlanib qoladi.">
+        <button class="edit-btn del" type="submit" aria-label="O‘chirish">{{ icon('trash') }}</button>
+      </form>
+    </div>
+    <small class="ed-sub">{{ c.students }} ta o‘quvchi</small>
+  </li>
+  {% else %}
+  <li class="empty">Yo‘nalish yo‘q. Yuqoridan qo‘shing.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

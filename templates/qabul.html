@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}{{ 'Tahrirlash' if editing else 'Qabul' }} · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title big">{{ "TAHRIR" if editing else "QABUL" }}</h1>
+  {{ hero_art('qabul') }}
+</header>
+{% endblock %}
+
+{% block toasts %}
+{% for e in errors %}<div class="toast error">{{ e }}</div>{% endfor %}
+{% endblock %}
+
+{% block content %}
+<form method="post" id="qabulForm" novalidate>
+  <section class="card form-card first">
+    <div class="f-row single">
+      <span class="f-ic">{{ icon('users') }}</span>
+      <input class="inp" type="text" name="full_name" placeholder="Ism, Familiya va Sharif..."
+             value="{{ form.full_name }}" autocomplete="name" required>
+    </div>
+  </section>
+
+  <section class="card form-card">
+    <div class="f-row">
+      <span class="f-ic">{{ icon('calendar') }}</span>
+      <div class="f-body">
+        <label for="birth_date">Tug‘ilgan sanasi</label>
+        <div class="inp-wrap">
+          <input class="inp" type="text" id="birth_date" name="birth_date" data-date max="{{ today }}"
+                 placeholder="Sana tanlang..." value="{{ form.birth_date }}" autocomplete="off">
+          <span class="inp-ic">{{ icon('calendar') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('phone') }}</span>
+      <div class="f-body">
+        <label for="phone1">Telefon raqami 1</label>
+        <input class="inp" type="tel" id="phone1" name="phone1" data-phone inputmode="tel"
+               placeholder="+998 90 123 45 67" value="{{ form.phone1 }}" autocomplete="tel" required>
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('phone') }}</span>
+      <div class="f-body">
+        <label for="phone2">Telefon raqami 2</label>
+        <input class="inp" type="tel" id="phone2" name="phone2" data-phone inputmode="tel"
+               placeholder="+998 90 123 45 67" value="{{ form.phone2 }}">
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('cap') }}</span>
+      <div class="f-body">
+        <label for="course">Tanlagan yo‘nalishingiz</label>
+        <div class="inp-wrap">
+          <select class="inp" id="course" name="course" required>
+            <option value="" disabled {{ 'selected' if not form.course }}>Yo‘nalishni tanlang...</option>
+            {% for c in courses %}
+            <option value="{{ c.name }}" data-price="{{ c.price }}" {{ 'selected' if form.course == c.name }}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="inp-ic arrow">{{ icon('chev-down') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('users') }}</span>
+      <div class="f-body">
+        <label for="group_id">Guruhni tanlang</label>
+        <div class="inp-wrap">
+          <select class="inp" id="group_id" name="group_id" required>
+            <option value="" disabled {{ 'selected' if not form.group_id }}>Guruhni tanlang...</option>
+            {% for g in groups %}
+            <option value="{{ g.id }}" data-time="{{ g.start_time }}–{{ g.end_time }}"
+                    {{ 'selected' if form.group_id == g.id|string }}>{{ g.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="inp-ic arrow">{{ icon('chev-down') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('clock') }}</span>
+      <div class="f-body">
+        <label for="slot">Darsga kelish vaqti</label>
+        <div class="inp-wrap">
+          <select class="inp" id="slot" name="slot" required>
+            <option value="" disabled {{ 'selected' if not form.slot }}>Vaqtni tanlang...</option>
+            {% for value, label in slots %}
+            <option value="{{ value }}" {{ 'selected' if form.slot == value }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <span class="inp-ic arrow">{{ icon('chev-down') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="f-row">
+      <span class="f-ic">{{ icon('stack') }}</span>
+      <div class="f-body">
+        <label for="fee">Oylik to‘lov summasi</label>
+        <input class="inp" type="text" id="fee" name="fee" data-money inputmode="numeric"
+               placeholder="To‘lov summasini kiriting..." value="{{ form.fee }}" required>
+      </div>
+    </div>
+  </section>
+
+  <button class="cta save" type="submit">{{ icon('save') }}<span>SAQLASH</span></button>
+</form>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Sozlamalar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title">Sozlamalar</h1>
+  <p class="hero-sub">{{ school }}</p>
+  {{ hero_art('settings') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="sec-title">Umumiy</h2>
+<div class="set-list">
+  <a class="set-item" href="{{ url_for('s_umumiy') }}">
+    <span class="si-ic b">{{ icon('cap') }}</span>
+    <span class="si-t"><b>Markaz ma‘lumotlari</b><small>Nomi, telefon, manzil</small></span>{{ icon('chev-right') }}
+  </a>
+  <a class="set-item" href="{{ url_for('s_guruhlar') }}">
+    <span class="si-ic p">{{ icon('users') }}</span>
+    <span class="si-t"><b>Guruhlar va dars vaqtlari</b><small>{{ group_count }} ta guruh</small></span>{{ icon('chev-right') }}
+  </a>
+  <a class="set-item" href="{{ url_for('s_yonalishlar') }}">
+    <span class="si-ic o">{{ icon('stack') }}</span>
+    <span class="si-t"><b>Yo‘nalishlar va narxlar</b><small>{{ course_count }} ta yo‘nalish</small></span>{{ icon('chev-right') }}
+  </a>
+</div>
+
+<h2 class="sec-title">Xavfsizlik va ma‘lumotlar</h2>
+<div class="set-list">
+  <a class="set-item" href="{{ url_for('s_xavfsizlik') }}">
+    <span class="si-ic r">{{ icon('lock') }}</span>
+    <span class="si-t"><b>Parol (PIN)</b><small>{{ 'Yoqilgan' if has_pin else 'O‘chiq. Panel hammaga ochiq' }}</small></span>{{ icon('chev-right') }}
+  </a>
+  <a class="set-item" href="{{ url_for('s_zaxira') }}">
+    <span class="si-ic g">{{ icon('download') }}</span>
+    <span class="si-t"><b>Zaxira nusxa va Excel</b><small>Yuklab olish, tiklash, eksport</small></span>{{ icon('chev-right') }}
+  </a>
+</div>
+
+<h2 class="sec-title">Ko‘rinish</h2>
+<section class="card set-card">
+  <div class="set-label">Mavzu</div>
+  <div class="seg" id="segTheme">
+    <button type="button" data-theme-set="light">Yorug‘</button>
+    <button type="button" data-theme-set="dark">Qorong‘i</button>
+    <button type="button" data-theme-set="auto">Avto</button>
+  </div>
+  <p class="hint">Bu sozlama faqat shu telefonda saqlanadi.</p>
+</section>
+
+{% if has_pin %}
+<form method="post" action="{{ url_for('chiqish') }}">
+  <button class="act-btn out" type="submit">Chiqish (PIN so‘ralsin)</button>
+</form>
+{% endif %}
+<p class="hint center">Nano IT School boshqaruv paneli</p>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top with context %}
+{% block title %}Boshqaruv paneli · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-home">
+  {{ hero_top(back=False) }}
+  <h1 class="home-title">Boshqaruv paneli</h1>
+  <p class="hero-sub">Kelajak biz bilan boshlanadi!</p>
+  {# Direktor rasmini static/img/director.png sifatida qo'ying (shaffof PNG yaxshi chiqadi) #}
+  <img class="hero-photo" src="{{ url_for('static', filename='img/director.png') }}" alt="" onerror="this.remove()">
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="stats">
+  <a class="stat blue" href="{{ url_for('oquvchilar') }}">
+    <span class="st-ic plain">{{ icon('users') }}</span>
+    <b>{{ total }}</b><small>Jami<br>o‘quvchilar</small>
+  </a>
+  <div class="stat green">
+    <span class="st-ic green">{{ icon('check') }}</span>
+    <b>{{ present }}</b><small>Bugun<br>qatnashdi</small>
+  </div>
+  <div class="stat red">
+    <span class="st-ic red">{{ icon('x') }}</span>
+    <b>{{ absent }}</b><small>Qatnashmadi</small>
+  </div>
+</section>
+
+<h2 class="sec-title">To‘lovlar
+  <a class="pill-link" href="{{ url_for('tolovlar') }}">Batafsil {{ icon('chev-right') }}</a>
+</h2>
+
+<section class="money main">
+  <span class="m-art">{{ icon('wallet') }}</span>
+  <div class="m-text">
+    <small>Shu oyda<br>kutilayotgan summa</small>
+    <strong>{{ expected|som }} so‘m</strong>
+  </div>
+</section>
+
+<section class="money-grid">
+  <div class="money green">
+    <div class="m-top">{{ icon('coins') }}<small>Hozirgacha to‘langan<br>summa</small></div>
+    <strong class="val">{{ paid|som }} so‘m</strong>
+  </div>
+  <div class="money purple">
+    <div class="m-top"><span class="purple-wallet">{{ icon('wallet') }}</span><small>Qolgan summa</small></div>
+    <strong class="val">{{ remaining|som }} so‘m</strong>
+  </div>
+</section>
+
+<h2 class="sec-title">Guruhlar</h2>
+<ul class="groups">
+  {% for g in groups %}
+  <li>
+    <a class="group-row g{{ (loop.index0 % 3) + 1 }}" href="{{ url_for('davomat', group=g.id) }}">
+      <span class="g-main">
+        <span class="g-ic">{{ icon('calendar') }}</span>
+        <span class="g-name"><b>{{ g.name }}</b><small>{{ g.students }} o‘quvchi</small></span>
+      </span>
+      <span class="g-att">
+        <span><i class="mini ok">{{ icon('check') }}</i>{{ g.present }} keldi</span>
+        <span><i class="mini no">{{ icon('x') }}</i>{{ g.absent }} kelmadi</span>
+      </span>
+      <span class="g-time">{{ icon('clock') }}<span class="gt"><small>{{ today|dmy }}</small>{{ g.start_time }}–{{ g.end_time }}</span></span>
+      <span class="go">{{ icon('chev-right') }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+<a class="report-link" href="{{ url_for('hisobotlar') }}">{{ icon('chart') }}<b>Hisobotlar</b><span class="go">{{ icon('chev-right') }}</span></a>
+
+<a class="cta" href="{{ url_for('qabul') }}">
+  <span class="cta-art">{{ icon('clipboard') }}</span>
+  <span class="cta-text">QABUL</span>
+  <span class="cta-go">{{ icon('chev-right') }}</span>
+</a>
+{% endblock %}

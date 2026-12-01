@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top with context %}
+{% block title %}Kirish · Nano IT School{% endblock %}
+{% block tabbar %}{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page login-hero">
+  {{ hero_top(back=False, bell=False) }}
+  <h1 class="page-title">Kirish</h1>
+  <p class="hero-sub">Davom etish uchun PIN kiriting</p>
+</header>
+{% endblock %}
+
+{% block content %}
+<form class="card login-card" method="post" autocomplete="off">
+  <input type="hidden" name="next" value="{{ next }}">
+  <span class="f-ic big">{{ icon('lock') }}</span>
+  <input class="inp pin" name="pin" type="password" inputmode="numeric" maxlength="8" data-digits
+         placeholder="••••" autofocus required aria-label="PIN">
+  {% if error %}<p class="login-err">{{ error }}</p>{% endif %}
+  <button class="cta save" type="submit"><span>KIRISH</span></button>
+</form>
+<p class="hint center pad">PIN esdan chiqdimi? Termux’da shu buyruqlarni yozing, PIN o‘chadi:<br><code class="cmd inline">cd ~/nano_it_school</code><br><code class="cmd inline">python -c "import core; core.reset_pin()"</code></p>
+{% endblock %}

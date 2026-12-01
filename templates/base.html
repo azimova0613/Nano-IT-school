@@ -1,0 +1,55 @@
+{% from "_components.html" import icon with context %}
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=430, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3df0">
+  <script>
+    /* mavzu (yorug'/qorong'i) va shrift o'lchami — shu qurilmada saqlanadi */
+    try {
+      var t = localStorage.getItem("nano_theme") || "light";
+      var dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    } catch (e) {}
+  </script>
+  <title>{% block title %}Nano IT School{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app">
+    {% block hero %}{% endblock %}
+    <main>{% block content %}{% endblock %}</main>
+
+    {% set tabs = [
+      ("home", "Bosh sahifa", url_for("index"), "home"),
+      ("davomat", "Davomat", url_for("davomat"), "users"),
+      ("tolov", "To‘lovlar", url_for("tolovlar"), "wallet"),
+      ("sms", "SMS", url_for("sms_bosh"), "chat"),
+      ("settings", "Sozlamalar", url_for("sozlamalar"), "gear"),
+    ] %}
+    {% block tabbar %}
+    <nav class="tabbar" aria-label="Asosiy menyu">
+      {% for key, label, href, ic in tabs %}
+      <a href="{{ href }}" class="{{ 'active' if nav is defined and nav == key }}"{% if href == '#' %} data-soon{% endif %}>
+        {{ icon(ic) }}<span>{{ label }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    {% endblock %}
+  </div>
+
+  <div class="toast-stack" id="toasts">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="toast {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block toasts %}{% endblock %}
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}{{ title }} · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sms_bosh')) }}
+  <h1 class="page-title sm">{{ title }}</h1>
+  <p class="hero-sub">{{ items|length }} ta ota-ona</p>
+  {{ hero_art('sms') }}
+</header>
+{% endblock %}
+
+{% block content %}
+{% if kind == 'news' %}
+<section class="card sc-box">
+  <h3>E‘lon matni</h3>
+  <textarea class="inp" id="newsText" rows="4" maxlength="400">{{ template }}</textarea>
+  <p class="hint">{ism} yozsangiz, har bir o‘quvchi ismi o‘zi qo‘yiladi. Matn faqat shu safar uchun.</p>
+  <div class="chips">
+    <a class="chip{{ ' on' if not group }}" href="{{ url_for('sms_royxat', kind='news') }}">Hammasi</a>
+    {% for g in groups %}<a class="chip{{ ' on' if group == g.id }}" href="{{ url_for('sms_royxat', kind='news', guruh=g.id) }}">{{ g.name }}</a>{% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="hint center"><a href="{{ url_for('sms_sozlamalar') }}">Xabar matnini o‘zgartirish</a></p>
+{% endif %}
+
+<ul class="sms-items" id="smsItems" data-news="{{ 1 if kind == 'news' else 0 }}">
+  {% for it in items %}
+  <li class="card sc-box sms-card" data-name="{{ it.name }}">
+    <h3><a href="{{ url_for('oquvchi', student_id=it.id) }}">{{ it.name }}</a>
+      {% if it.note %}<small>{{ it.note }}</small>{% endif %}
+      {% if sent.get(it.id) %}<span class="tag adv">yuborildi: {{ sent[it.id]|unique|join(', ') }}</span>{% endif %}</h3>
+    {% if kind != 'news' %}<p class="msg-text" id="msg{{ it.id }}">{{ it.msg }}</p>{% endif %}
+    {% if it.contacts %}
+    <div class="msg-btns">{% if kind != 'news' %}<button class="pill-btn" type="button" data-copy="msg{{ it.id }}">Nusxalash</button>{% endif %}</div>
+    {% for c in it.contacts %}
+    <div class="contact" data-d="{{ c.digits }}">
+      <a class="call-row" href="{{ c.tel }}" data-log data-sid="{{ it.id }}" data-kind="call">{{ icon('phone') }}<span>{{ c.phone }}</span><em>Qo‘ng‘iroq</em></a>
+      <div class="msg-btns">
+        <a class="pill-btn" data-ch="sms" href="{{ c.sms }}" data-log data-sid="{{ it.id }}" data-kind="{{ kind }}">SMS</a>
+        <a class="pill-btn" data-ch="tg" href="{{ c.tg }}" data-log data-sid="{{ it.id }}" data-kind="{{ kind }}">Telegram</a>
+        <a class="pill-btn" data-ch="wa" href="{{ c.wa }}" target="_blank" rel="noopener" data-log data-sid="{{ it.id }}" data-kind="{{ kind }}">WhatsApp</a>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}<p class="hint">Telefon raqami kiritilmagan.</p>{% endif %}
+  </li>
+  {% else %}
+  <li class="empty ok-empty">{{ icon('check') }}<br>Hozircha hech kim yo‘q.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

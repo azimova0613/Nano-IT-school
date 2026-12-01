@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Guruhlar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sozlamalar')) }}
+  <h1 class="page-title sm">Guruhlar va vaqtlar</h1>
+  {{ hero_art('oquvchilar') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="sec-title">Guruhlar
+  <a class="pill-link" href="{{ url_for('s_guruh') }}">{{ icon('plus') }} Yangi</a>
+</h2>
+<ul class="ed-list">
+  {% for g in groups %}
+  <li class="ed-card">
+    <span class="ed-main"><b>{{ g.name }}</b>
+      <small>{{ g.start_time }}–{{ g.end_time }} · {{ schedules.get(g.schedule, 'Har kuni (Du–Sha)') }}</small>
+      <small>{{ g.students }} ta o‘quvchi</small></span>
+    <a class="edit-btn" href="{{ url_for('s_guruh', gid=g.id) }}" aria-label="Tahrirlash">{{ icon('pencil') }}</a>
+    <form method="post" action="{{ url_for('s_guruh_ochirish', gid=g.id) }}" data-confirm="«{{ g.name }}» guruhi o‘chirilsinmi?">
+      <button class="edit-btn del" type="submit" aria-label="O‘chirish">{{ icon('trash') }}</button>
+    </form>
+  </li>
+  {% else %}
+  <li class="empty">Guruh yo‘q. «Yangi» tugmasi bilan qo‘shing.</li>
+  {% endfor %}
+</ul>
+
+<h2 class="sec-title">Dars vaqtlari</h2>
+<p class="hint pad">Qabul formasida o‘quvchi uchun shu vaqtlardan biri tanlanadi.</p>
+<section class="card set-card">
+  <ul class="slot-list">
+    {% for s in slots %}
+    <li>
+      <span>{{ icon('clock') }}<b>{{ s.start_time }}–{{ s.end_time }}</b></span>
+      <form method="post" action="{{ url_for('s_vaqt_ochirish', sid=s.id) }}" data-confirm="{{ s.start_time }}–{{ s.end_time }} vaqti o‘chirilsinmi?">
+        <button class="edit-btn del" type="submit" aria-label="O‘chirish">{{ icon('trash') }}</button>
+      </form>
+    </li>
+    {% else %}
+    <li class="empty-sm">Dars vaqti yo‘q</li>
+    {% endfor %}
+  </ul>
+  <form class="slot-add" method="post" action="{{ url_for('s_vaqt_qosh') }}">
+    <input class="inp" type="time" name="start_time" value="09:00" required aria-label="Boshlanishi">
+    <span>–</span>
+    <input class="inp" type="time" name="end_time" value="10:30" required aria-label="Tugashi">
+    <button class="edit-btn ok" type="submit" aria-label="Qo‘shish">{{ icon('plus') }}</button>
+  </form>
+</section>
+{% endblock %}

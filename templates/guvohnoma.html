@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Guvohnoma · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('oquvchi', student_id=s.id)) }}
+  <h1 class="page-title">Guvohnoma</h1>
+  <p class="hero-sub">{{ s.full_name }}</p>
+  {{ hero_art('hisobot') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="receipt-wrap" id="certView"></div>
+<script type="application/json" id="certData">{{ cert|tojson }}</script>
+<div class="act-row">
+  <button class="act-btn dl" id="btnDownload" type="button">{{ icon('download') }}<span>Yuklab olish</span></button>
+  <button class="act-btn sh" id="btnShare" type="button">{{ icon('send') }}<span>Yuborish</span></button>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/certificate.js') }}"></script>{% endblock %}

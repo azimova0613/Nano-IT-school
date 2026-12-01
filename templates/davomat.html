@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Davomat · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top() }}
+  <h1 class="page-title">Davomat</h1>
+  <p class="hero-sub">O‘quvchilar davomatini kuzating</p>
+  {{ hero_art('davomat') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<nav class="att-tabs" aria-label="Guruhlar">
+  {% for g in groups %}
+  <a class="att-tab t{{ (loop.index0 % 3) + 1 }}{{ ' active' if g.id == group_id }}"
+     href="{{ url_for('davomat', group=g.id, day=day.isoformat()) }}">
+    <span class="t-ic">{{ icon('calendar') }}<i>{{ loop.index }}</i></span>
+    <b>{{ g.name }}</b>
+    <small>{{ g.students }} o‘quvchi</small>
+  </a>
+  {% endfor %}
+</nav>
+
+<section class="card att-card">
+  <div class="att-head">
+    <h2>{{ icon('users') }}O‘quvchilar ro‘yxati</h2>
+    <label class="date-pill">
+      {{ icon('calendar') }}<span>{{ day|dmy }}</span>{{ icon('chev-down') }}
+      <input type="date" id="dayPick" value="{{ day.isoformat() }}" aria-label="Sana">
+    </label>
+  </div>
+
+  <ul class="att-list" id="attList" data-day="{{ day.isoformat() }}">
+    {% if not groups %}<li class="empty">Guruh yo‘q. Sozlamalar → Guruhlar bo‘limidan guruh qo‘shing.</li>{% endif %}
+    {% for s in students %}
+    {% set first, rest = s.full_name|name_parts %}
+    {% set mark = marks.get(s.id) %}
+    <li class="att-row" data-id="{{ s.id }}">
+      <span class="num">{{ loop.index }}</span>
+      <span class="nm"><b>{{ first }}</b>{{ rest }}</span>
+      <button type="button" class="btn-att present{{ ' active' if mark == 'present' }}" data-status="present">
+        <i>{{ icon('check') }}</i>Keldi
+      </button>
+      <button type="button" class="btn-att absent{{ ' active' if mark == 'absent' }}" data-status="absent">
+        <i>{{ icon('x') }}</i>Kelmadi
+      </button>
+    </li>
+    {% else %}
+    <li class="empty">Bu guruhda hali o‘quvchi yo‘q.</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<div class="banner">{{ icon('info') }}<span>To‘g‘ri davomat – yuqori natija garovi!</span><em aria-hidden="true"></em></div>
+{% endblock %}

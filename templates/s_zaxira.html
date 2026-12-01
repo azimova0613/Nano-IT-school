@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Zaxira nusxa · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('sozlamalar')) }}
+  <h1 class="page-title sm">Zaxira va Excel</h1>
+  {{ hero_art('hisobot') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="sec-title">Zaxira nusxa</h2>
+<section class="card set-card">
+  <p class="hint">Hamma ma‘lumot (o‘quvchilar, davomat, to‘lovlar, sozlamalar) bitta faylga saqlanadi. Telefon yo‘qolsa yoki almashsa, shu fayldan tiklanadi.</p>
+  <p class="set-line">Oxirgi nusxa: <b>{{ last_backup[:16] if last_backup else 'hali olinmagan' }}</b></p>
+  <a class="act-btn dl wide" href="{{ url_for('s_zaxira_yuklab') }}">{{ icon('download') }}<span>Zaxira nusxani yuklab olish</span></a>
+  <p class="hint">Fayl telefonning «Yuklashlar» (Download) papkasiga tushadi. Uni Telegram’da o‘zingizga yuborib qo‘yish ham yaxshi.</p>
+</section>
+
+<h2 class="sec-title">Zaxiradan tiklash</h2>
+<form class="card set-card" method="post" action="{{ url_for('s_tiklash') }}" enctype="multipart/form-data"
+      data-confirm="Hozirgi barcha ma‘lumotlar zaxiradagilar bilan almashtiriladi. Davom etasizmi?">
+  <p class="hint">Avval yuklab olingan <b>.db</b> faylni tanlang. Hozirgi ma‘lumotlar almashtiriladi (eski holatining nusxasi <code>school.db.oldingi</code> nomi bilan saqlanadi). PIN o‘zgarmaydi.</p>
+  <input class="file-inp" type="file" name="file" accept=".db,application/octet-stream" required>
+  <button class="act-btn out" type="submit">Tiklash</button>
+</form>
+
+<h2 class="sec-title">Excel’ga yuklab olish</h2>
+<section class="card set-card">
+  <a class="dl-link" href="{{ url_for('eksport_oquvchilar') }}">{{ icon('users') }}<span><b>O‘quvchilar ro‘yxati</b><small>{{ students }} ta o‘quvchi (.xlsx)</small></span>{{ icon('download') }}</a>
+  <a class="dl-link" href="{{ url_for('eksport_hisobot', oy=month) }}">{{ icon('chart') }}<span><b>Joriy oy hisoboti</b><small>To‘lovlar va davomat (.xlsx)</small></span>{{ icon('download') }}</a>
+  <p class="hint">Boshqa oyning hisoboti uchun «Hisobotlar» sahifasidan oyni tanlang.</p>
+</section>
+{% endblock %}

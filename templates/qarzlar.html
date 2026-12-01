@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}Qarzdorlar · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('tolovlar')) }}
+  <h1 class="page-title sm">Oldingi oylar qarzi</h1>
+  <p class="hero-sub">{{ debts|length }} ta o‘quvchi · {{ total|som }} so‘m</p>
+  {{ hero_art('tolov') }}
+</header>
+{% endblock %}
+
+{% block content %}
+<ul class="notif-list">
+  {% for d in debts %}
+  <li>
+    <a class="notif late" href="{{ url_for('oquvchi', student_id=d.id) }}">
+      <span class="n-ic">{{ icon('wallet') }}</span>
+      <span class="n-t"><b>{{ d.full_name }} — {{ d.total|som }} so‘m</b>
+        <small>{% for m, left in d.months %}{{ month_title(m) }} ({{ left|som }}){{ ', ' if not loop.last }}{% endfor %}</small></span>
+      {{ icon('chev-right') }}
+    </a>
+  </li>
+  {% else %}
+  <li class="empty ok-empty">{{ icon('check') }}<br>Oldingi oylardan qarz yo‘q.</li>
+  {% endfor %}
+</ul>
+<p class="hint center">O‘quvchini bossangiz, o‘sha oy uchun to‘lov qabul qilinadi.</p>
+{% endblock %}

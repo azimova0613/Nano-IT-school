@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_components.html" import icon, hero_top, hero_art with context %}
+{% block title %}{{ 'Guruhni tahrirlash' if editing else 'Yangi guruh' }} · Nano IT School{% endblock %}
+
+{% block hero %}
+<header class="hero hero-page">
+  {{ hero_top(back_url=url_for('s_guruhlar')) }}
+  <h1 class="page-title sm">{{ 'Guruhni tahrirlash' if editing else 'Yangi guruh' }}</h1>
+  {{ hero_art('oquvchilar') }}
+</header>
+{% endblock %}
+
+{% block toasts %}{% for e in errors %}<div class="toast error">{{ e }}</div>{% endfor %}{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  <section class="card form-card first">
+    <div class="f-row">
+      <span class="f-ic">{{ icon('users') }}</span>
+      <div class="f-body"><label for="name">Guruh nomi</label>
+        <input class="inp" id="name" name="name" maxlength="30" placeholder="Masalan: Ertalabki guruh" value="{{ form.name }}" required></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('clock') }}</span>
+      <div class="f-body"><label for="start_time">Dars boshlanishi</label>
+        <input class="inp" id="start_time" name="start_time" type="time" value="{{ form.start_time }}" required></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('clock') }}</span>
+      <div class="f-body"><label for="end_time">Dars tugashi</label>
+        <input class="inp" id="end_time" name="end_time" type="time" value="{{ form.end_time }}" required></div>
+    </div>
+    <div class="f-row">
+      <span class="f-ic">{{ icon('calendar') }}</span>
+      <div class="f-body"><label for="schedule">Dars kunlari</label>
+        <div class="inp-wrap">
+          <select class="inp" id="schedule" name="schedule" required>
+            {% for key, label in schedules.items() %}
+            <option value="{{ key }}" {{ 'selected' if form.schedule == key }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <span class="inp-ic arrow">{{ icon('chev-down') }}</span>
+        </div>
+        <p class="hint">Dars kuni bo‘lgan kunlarda davomat belgilanmasa, bildirishnoma keladi.</p></div>
+    </div>
+  </section>
+  <button class="cta save" type="submit">{{ icon('save') }}<span>SAQLASH</span></button>
+</form>
+{% endblock %}
